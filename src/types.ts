@@ -28,3 +28,9 @@ export interface JsonSchema {
   const?: unknown;
   oneOf?: JsonSchema[];
 }
+
+export interface ValidationError {
+  path: string;
+  keyword: string;
+  message: string;
+}

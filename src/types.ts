@@ -34,3 +34,10 @@ export interface ValidationError {
   keyword: string;
   message: string;
 }
+
+export interface ValidationResult {
+  valid: boolean;
+  errors: ValidationError[];
+}
+
+export type FormatValidator = (value: string) => boolean;

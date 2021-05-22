@@ -7,4 +7,6 @@ export const s = {
     pattern?: string;
     format?: BuiltInFormat | string;
   } = {}): JsonSchema {
+    return { type: "string", ...opts };
+  },
 };

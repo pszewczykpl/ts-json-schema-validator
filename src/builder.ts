@@ -9,4 +9,8 @@ export const s = {
   } = {}): JsonSchema {
     return { type: "string", ...opts };
   },
+
+  number(opts: { minimum?: number; maximum?: number } = {}): JsonSchema {
+    return { type: "number", ...opts };
+  },
 };

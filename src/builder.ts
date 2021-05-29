@@ -17,4 +17,8 @@ export const s = {
   integer(opts: { minimum?: number; maximum?: number } = {}): JsonSchema {
     return { type: "integer", ...opts };
   },
+
+  boolean(): JsonSchema {
+    return { type: "boolean" };
+  },
 };

@@ -21,4 +21,11 @@ export const s = {
   boolean(): JsonSchema {
     return { type: "boolean" };
   },
+
+  array(
+    items: JsonSchema,
+    opts: { minItems?: number; maxItems?: number; uniqueItems?: boolean } = {}
+  ): JsonSchema {
+    return { type: "array", items, ...opts };
+  },
 };

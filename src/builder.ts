@@ -28,4 +28,11 @@ export const s = {
   ): JsonSchema {
     return { type: "array", items, ...opts };
   },
+
+  object(
+    properties: Record<string, JsonSchema>,
+    opts: { required?: string[]; additionalProperties?: boolean | JsonSchema } = {}
+  ): JsonSchema {
+    return { type: "object", properties, ...opts };
+  },
 };

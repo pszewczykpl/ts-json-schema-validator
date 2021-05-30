@@ -39,4 +39,8 @@ export const s = {
   enum(values: unknown[]): JsonSchema {
     return { enum: values };
   },
+
+  const(value: unknown): JsonSchema {
+    return { const: value };
+  },
 };

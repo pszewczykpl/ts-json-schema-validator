@@ -43,4 +43,8 @@ export const s = {
   const(value: unknown): JsonSchema {
     return { const: value };
   },
+
+  oneOf(schemas: JsonSchema[]): JsonSchema {
+    return { oneOf: schemas };
+  }
 };

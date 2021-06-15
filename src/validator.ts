@@ -22,3 +22,22 @@ function deepEqual(a: unknown, b: unknown): boolean {
   }
   return false;
 }
+
+function matchesType(value: unknown, expected: SchemaType): boolean {
+  switch (expected) {
+    case "null":
+      return value === null;
+    case "array":
+      return Array.isArray(value);
+    case "object":
+      return typeof value === "object" && value !== null && !Array.isArray(value);
+    case "integer":
+      return typeof value === "number" && Number.isFinite(value) && Number.isInteger(value);
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "string":
+      return typeof value === "string";
+    case "boolean":
+      return typeof value === "boolean";
+  }
+}

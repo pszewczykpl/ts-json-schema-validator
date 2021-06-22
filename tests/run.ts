@@ -84,6 +84,37 @@ async function main(): Promise<void> {
     assert.strictEqual(bad.valid, false);
     assert.strictEqual(bad.errors.length, 4);
   });
+
+  await test("validates enum, const, oneOf, pattern, and integer edge cases", () => {
+    const schema = s.object({
+      version: s.const(2),
+      role: s.enum(["viewer", "editor", "admin"]),
+      code: s.string({ pattern: "^[A-Z]{3}-[0-9]{2}$" }),
+      count: s.integer({ minimum: 1, maximum: 100 }),
+      target: s.oneOf([s.string({ format: "email" }), s.integer({ minimum: 1 })])
+    });
+
+    assert.strictEqual(
+      validator.validate(schema, {
+        version: 2,
+        role: "admin",
+        code: "ABC-42",
+        count: 10,
+        target: 7
+      }).valid,
+      true
+    );
+
+    const fail = validator.validate(schema, {
+      version: 1,
+      role: "guest",
+      code: "abc-1",
+      count: 3.5,
+      target: false
+    });
+    assert.strictEqual(fail.valid, false);
+    assert.strictEqual(fail.errors.length, 5);
+  });
 }
 
 main().catch((err) => {

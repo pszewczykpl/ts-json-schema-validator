@@ -132,6 +132,53 @@ async function main(): Promise<void> {
     assert.strictEqual(custom.validate(s.string({ format: "pl-nip" }), "1234567890").valid, true);
     assert.strictEqual(custom.validate(s.string({ format: "pl-nip" }), "123").valid, false);
   });
+
+  await test("HTTP middleware validates requests, rejects malformed/empty/oversized payloads", async () => {
+    const orderSchema = s.object(
+      {
+        sku: s.string({ minLength: 3 }),
+        qty: s.integer({ minimum: 1 })
+      },
+      { required: ["sku", "qty"], additionalProperties: false }
+    );
+
+    const middleware = createJsonValidationMiddleware(
+      orderSchema,
+      (_req, res, body) => {
+        res.statusCode = 201;
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify({ accepted: true, body }));
+      },
+      { maxBodyBytes: 128 }
+    );
+
+    const server = http.createServer(middleware);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+
+    try {
+      const ok = await postJson(port, JSON.stringify({ sku: "BOOK-1", qty: 2 }));
+      assert.strictEqual(ok.status, 201);
+      assert.strictEqual(ok.json.accepted, true);
+
+      const badSchema = await postJson(port, JSON.stringify({ sku: "A", qty: 0 }));
+      assert.strictEqual(badSchema.status, 400);
+      assert.strictEqual(badSchema.json.error, "validation_failed");
+
+      const empty = await postJson(port, "");
+      assert.strictEqual(empty.status, 400);
+      assert.strictEqual(empty.json.error, "empty_body");
+
+      const tooLarge = await postJson(port, JSON.stringify({ sku: "X".repeat(200), qty: 1 }));
+      assert.strictEqual(tooLarge.status, 413);
+      assert.strictEqual(tooLarge.json.error, "payload_too_large");
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  console.log(`\nResults: ${passed} passed, ${failed} failed`);
+  if (failed > 0) process.exit(1);
 }
 
 main().catch((err) => {

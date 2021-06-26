@@ -125,6 +125,13 @@ async function main(): Promise<void> {
     assert.strictEqual(res.valid, false);
     assert.strictEqual(res.errors[0].path, "/a~1b~0c");
   });
+
+  await test("supports custom format registration", () => {
+    const custom = new SchemaValidator();
+    custom.addFormat("pl-nip", (v) => /^\d{10}$/.test(v));
+    assert.strictEqual(custom.validate(s.string({ format: "pl-nip" }), "1234567890").valid, true);
+    assert.strictEqual(custom.validate(s.string({ format: "pl-nip" }), "123").valid, false);
+  });
 }
 
 main().catch((err) => {

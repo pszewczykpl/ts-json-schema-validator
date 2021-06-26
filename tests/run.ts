@@ -115,6 +115,16 @@ async function main(): Promise<void> {
     assert.strictEqual(fail.valid, false);
     assert.strictEqual(fail.errors.length, 5);
   });
+
+  await test("escapes RFC 6901 JSON Pointer segments with ~ and /", () => {
+    const schema = s.object(
+      { "a/b~c": s.integer() },
+      { required: ["a/b~c"] }
+    );
+    const res = validator.validate(schema, {});
+    assert.strictEqual(res.valid, false);
+    assert.strictEqual(res.errors[0].path, "/a~1b~0c");
+  });
 }
 
 main().catch((err) => {

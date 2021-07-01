@@ -33,3 +33,21 @@ const handler = createJsonValidationMiddleware(orderSchema, (req, res, body) => 
   res.end(JSON.stringify({ accepted: true, body }));
 });
 ```
+
+## Build & Test
+
+```bash
+npm install
+npm test
+```
+
+With Docker:
+
+```bash
+docker build -t ts-json-schema-validator .
+docker run --rm ts-json-schema-validator
+```
+
+## License
+
+MIT (c) 2021 Piotr Szewczyk
